@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Our Winter Sky — Dành riêng cho Victoria Friedl</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #050814;
+      --bg-2: #0d1530;
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f6ff;
+      --muted: #a9b6d6;
+      --gold: #f7d488;
+      --gold-glow: rgba(247, 212, 136, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: radial-gradient(ellipse at top, #131f47 0%, var(--bg-1) 70%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(92, 134, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(255, 143, 177, 0.11), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(247, 212, 136, 0.09), transparent 50%);
+      filter: blur(45px);
+      animation: auroraDrift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+      100% { transform: translate3d(2%, 2%, 0) scale(1.06); }
+    }
+
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Intro */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at center, rgba(16, 25, 58, 0.95), rgba(5, 8, 20, 0.99));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-eyebrow {
+      font-size: 0.78rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .intro-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(2.2rem, 7vw, 3.6rem);
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      text-shadow: 0 0 30px rgba(247, 212, 136, 0.25);
+    }
+
+    .intro-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 390px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, rgba(247, 212, 136, 0.22), rgba(247, 212, 136, 0.08));
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(247, 212, 136, 0.22);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(247, 212, 136, 0.26);
+      box-shadow: 0 0 38px rgba(247, 212, 136, 0.42);
+    }
+
+    /* Nút nhạc góc phải */
+    .music-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(15, 22, 48, 0.72);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      font-size: 1.1rem;
+    }
+
+    .music-btn.playing {
+      border-color: var(--gold);
+      box-shadow: 0 0 18px var(--gold-glow);
+      animation: spin 6s linear infinite;
+    }
+
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Bố cục chính */
+    .container {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 48px 18px 72px;
+    }
+
+    header { text-align: center; margin-bottom: 26px; }
+    .eyebrow { font-size: 0.76rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+    h1 { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(2.1rem, 6vw, 3.1rem); font-weight: 600; margin-bottom: 8px; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; line-height: 1.6; max-width: 500px; margin: 0 auto; }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+    .tab-btn {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 16px;
+      padding: 13px 10px;
+      cursor: pointer;
+      transition: all 0.28s ease;
+      backdrop-filter: blur(10px);
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .tab-btn span { display: block; font-size: 0.72rem; font-weight: 400; opacity: 0.78; margin-top: 4px; }
+    .tab-btn:hover { border-color: rgba(247, 212, 136, 0.45); color: var(--text); }
+    .tab-btn.active {
+      background: linear-gradient(180deg, rgba(247, 212, 136, 0.16), rgba(247, 212, 136, 0.05));
+      border-color: var(--gold);
+      color: var(--text);
+      box-shadow: 0 8px 26px rgba(247, 212, 136, 0.16);
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 30px 24px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.42);
+      display: none;
+      animation: fadeUp 0.55s ease;
+    }
+    .card.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    .chapter-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(247, 212, 136, 0.1);
+      border: 1px solid rgba(247, 212, 136, 0.28);
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .section-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(1.65rem, 4.5vw, 2.15rem); font-weight: 600; margin-bottom: 8px; line-height: 1.25; }
+    .guide-text { color: var(--muted); font-size: 0.9rem; line-height: 1.55; margin-bottom: 18px; }
+
+    .progress-bar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 520px;
+      margin: 0 auto 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .progress-pill { color: var(--gold); font-weight: 500; }
+
+    /* Khung bầu trời + Tàu vũ trụ + Cặp đôi ngắm sao */
+    .constellation-stage {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto 14px;
+      aspect-ratio: 400 / 360;
+      background: radial-gradient(circle at 50% 42%, rgba(34, 52, 108, 0.35) 0%, rgba(5, 8, 20, 0.65) 75%);
+      border: 1px solid rgba(247, 212, 136, 0.22);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .constellation-svg { width: 100%; height: 100%; display: block; }
+
+    .constellation-line {
+      stroke: var(--gold);
+      stroke-width: 2;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px var(--gold-glow));
+      stroke-dasharray: 260;
+      stroke-dashoffset: 260;
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .constellation-line.drawn { stroke-dashoffset: 0; }
+
+    .star-node { cursor: pointer; }
+    .star-hit { fill: transparent; }
+    .star-pulse { fill: rgba(247, 212, 136, 0.24); transform-box: fill-box; transform-origin: center; opacity: 0; }
+    .star-node.next .star-pulse { opacity: 1; animation: starPulse 1.8s ease-out infinite; }
+    @keyframes starPulse { 0% { transform: scale(0.7); opacity: 0.8; } 100% { transform: scale(2.2); opacity: 0; } }
+
+    .star-core { fill: rgba(255, 255, 255, 0.35); transition: all 0.3s ease; }
+    .star-node.next .star-core { fill: var(--gold); filter: drop-shadow(0 0 10px var(--gold)); }
+    .star-node.unlocked .star-core { fill: #fff8e6; filter: drop-shadow(0 0 12px var(--gold)); }
+
+    .star-label { fill: var(--muted); font-size: 10.5px; font-family: "Be Vietnam Pro", sans-serif; text-anchor: middle; pointer-events: none; opacity: 0.72; }
+    .star-node.unlocked .star-label, .star-node.next .star-label { fill: var(--gold); opacity: 1; }
+
+    /* Tàu vũ trụ nâng cấp + lửa động cơ nhấp nháy */
+    #rocket-group {
+      filter: drop-shadow(0 0 10px rgba(247, 212, 136, 0.65));
+      pointer-events: none;
+    }
+
+    .rocket-flame {
+      transform-origin: 0px 14px;
+      animation: thrusterFlicker 0.16s ease-in-out infinite alternate;
+    }
+
+    @keyframes thrusterFlicker {
+      0% { transform: scaleY(0.88) scaleX(0.95); opacity: 0.88; }
+      100% { transform: scaleY(1.24) scaleX(1.04); opacity: 1; }
+    }
+
+    /* Bóng cặp đôi ngồi trong khoang tàu ngắm sao */
+    .couple-deck {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 66px;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: linear-gradient(to top, rgba(5, 8, 20, 0.92) 15%, transparent);
+    }
+    .couple-deck svg { width: 100%; height: 64px; display: block; }
+
+    /* Bức thư */
+    .letter-section {
+      display: none;
+      margin-top: 28px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(247, 212, 136, 0.25);
+      animation: fadeUp 0.8s ease;
+    }
+    .letter-section.revealed { display: block; }
+    .letter-body p { font-size: 0.98rem; line-height: 1.85; color: #e8eeff; margin-bottom: 16px; }
+    .signature { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 1.35rem; color: var(--gold); margin-top: 18px; }
+
+    /* MODAL ỐNG NHÒM KIỂU B */
+    .bino-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(3, 6, 16, 0.88);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .bino-backdrop.open { opacity: 1; visibility: visible; }
+
+    .bino-card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(12, 18, 40, 0.94);
+      border: 1px solid rgba(247, 212, 136, 0.3);
+      border-radius: 22px;
+      padding: 16px 16px 20px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+      transform: scale(0.92);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bino-backdrop.open .bino-card { transform: scale(1); }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      opacity: 0.88;
+    }
+
+    .lens-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #060a18;
+      border: 1px solid rgba(247, 212, 136, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .lens-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transform: scale(1.25);
+      filter: blur(10px) brightness(0.65);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), filter 0.85s ease;
+    }
+    .bino-backdrop.focused .lens-photo {
+      transform: scale(1);
+      filter: blur(0) brightness(1);
+    }
+
+    .bino-mask-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      opacity: 1;
+      transform: scale(1);
+    }
+    .bino-backdrop.focused .bino-mask-overlay {
+      opacity: 0;
+      transform: scale(1.38);
+    }
+
+    .reticle-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      border-radius: 16px;
+      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .photo-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      text-align: center;
+      padding: 18px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 1.35rem;
+      background: linear-gradient(135deg, #10193a, #24346b);
+    }
+    .photo-fallback span {
+      font-family: "Be Vietnam Pro", sans-serif;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 6px;
+    }
+
+    .bino-meta { font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+    .bino-title { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.5rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .bino-caption { font-size: 0.9rem; line-height: 1.62; color: #d3dcf5; margin-bottom: 16px; }
+
+    .modal-close-btn {
+      width: 100%;
+      border: 1px solid rgba(247, 212, 136, 0.55);
+      border-radius: 12px;
+      padding: 11px 16px;
+      background: linear-gradient(135deg, rgba(247, 212, 136, 0.2), rgba(247, 212, 136, 0.08));
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .modal-close-btn:hover { background: rgba(247, 212, 136, 0.3); }
+
+    /* Giao diện khóa + đếm ngược (Chapter 2 & 3) */
+    .locked-box { text-align: center; padding: 18px 8px; }
+    .lock-icon { font-size: 2.3rem; margin-bottom: 12px; opacity: 0.9; }
+    .locked-desc { color: var(--muted); font-size: 0.94rem; line-height: 1.65; max-width: 450px; margin: 0 auto 24px; }
+    .countdown { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .time-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      min-width: 74px;
+      padding: 12px 10px;
+    }
+    .time-box .num { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.9rem; font-weight: 700; color: var(--gold); display: block; line-height: 1.1; }
+    .time-box .label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    footer { text-align: center; margin-top: 32px; color: rgba(169, 182, 214, 0.58); font-size: 0.82rem; }
+
+    @media (max-width: 520px) {
+      .tabs { grid-template-columns: 1fr; }
+      .card { padding: 24px 16px; }
+      .container { padding-top: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <canvas id="sky-canvas"></canvas>
+
+  <!-- Đặt file nhạc Perfect (Ed Sheeran) cùng thư mục và đổi tên thành nhac.mp3 -->
+  <audio id="bg-music" src="nhac.mp3" loop preload="auto"></audio>
+  <button class="music-btn" id="music-btn" title="Bật / Tắt nhạc nền (Perfect - Ed Sheeran)" aria-label="Nhạc nền">♫</button>
+
+  <!-- Màn hình Intro -->
+  <div id="intro-screen">
+    <div class="intro-eyebrow">Our Winter Sky • 2024 – 2026</div>
+    <h2 class="intro-title">Bầu Trời Mùa Đông<br>Của Chúng Ta</h2>
+    <p class="intro-note">Đeo tai nghe vào nhé. Lên tàu cùng anh, mình đi ngắm lại 6 ngôi sao đẹp nhất trong 2 năm qua.</p>
+    <button class="start-btn" id="start-btn">Lên tàu & bật nhạc ✨</button>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="eyebrow">Our Winter Sky</div>
+      <h1>Ba Chapter Dành Cho Vici</h1>
+      <p class="subtitle">Từ Việt Nam đến Đức — Nơi lưu lại những cột mốc đẹp nhất mùa đông này.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-target="ch1">Chapter 1<span>Kỷ niệm 2 năm • 31/12</span></button>
+      <button class="tab-btn" data-target="ch2">Chapter 2<span>Sinh nhật • 12/01</span></button>
+      <button class="tab-btn" data-target="ch3">Chapter 3<span>Valentine • 14/02</span></button>
+    </div>
+
+    <!-- CHAPTER 1 -->
+    <section id="ch1" class="card active">
+      <div class="chapter-tag">Chapter 1 • 31/12/2026 • Đã mở khóa</div>
+      <h2 class="section-title">Chuyến Bay Qua 6 Ngôi Sao</h2>
+      <p class="guide-text" id="guide-text">Chạm vào ngôi sao đang nhấp nháy để lái tàu bay tới và giơ ống nhòm soi kỷ niệm bên trong nhé.</p>
+
+      <div class="progress-bar-row">
+        <span>Hành trình tàu vũ trụ</span>
+        <span class="progress-pill" id="star-progress">0 / 6 ngôi sao</span>
+      </div>
+
+      <div class="constellation-stage">
+        <svg class="constellation-svg" viewBox="0 0 400 360" id="constellation-svg">
+          <defs>
+            <linearGradient id="hull-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#fff8e8"/>
+              <stop offset="55%" stop-color="#f5e6c8"/>
+              <stop offset="100%" stop-color="#cfa968"/>
+            </linearGradient>
+            <linearGradient id="flame-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fff9d6"/>
+              <stop offset="45%" stop-color="#ffae52"/>
+              <stop offset="100%" stop-color="#ff5e7e" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="glass-grad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#d8ffff"/>
+              <stop offset="55%" stop-color="#5cc8ff"/>
+              <stop offset="100%" stop-color="#1b3a78"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Tàu vũ trụ bản nâng cấp (to, sắc nét, có lửa động cơ) -->
+          <g id="rocket-group" transform="translate(200, 308)">
+            <!-- Lửa động cơ -->
+            <g class="rocket-flame">
+              <path d="M-4.5,14 Q0,31 4.5,14 Z" fill="url(#flame-grad)"/>
+              <path d="M-2.2,14 Q0,23 2.2,14 Z" fill="#ffffff" opacity="0.9"/>
+            </g>
+            <!-- Hai cánh tàu -->
+            <path d="M-7,3 L-15,13 L-13,16 L-5.5,12 Z" fill="#d9a84e"/>
+            <path d="M7,3 L15,13 L13,16 L5.5,12 Z" fill="#b88635"/>
+            <!-- Ống xả -->
+            <path d="M-4.5,11 L-5.5,14.5 L5.5,14.5 L4.5,11 Z" fill="#6b7aa1"/>
+            <!-- Thân tàu -->
+            <path d="M0,-23 C7,-13 9,-1 6.5,12 L-6.5,12 C-9,-1 -7,-13 0,-23 Z" fill="url(#hull-grad)"/>
+            <!-- Mũi tàu viền vàng -->
+            <path d="M0,-23 C3.2,-18.5 5,-14.5 5.8,-11 L-5.8,-11 C-5,-14.5 -3.2,-18.5 0,-23 Z" fill="#f7d488"/>
+            <!-- Đường gân thân tàu -->
+            <line x1="0" y1="-11" x2="0" y2="12" stroke="rgba(16,25,58,0.16)" stroke-width="0.9"/>
+            <!-- Ô kính khoang lái phát sáng -->
+            <circle cx="0" cy="-3" r="4.2" fill="url(#glass-grad)" stroke="#f7d488" stroke-width="1.4"/>
+            <circle cx="-1.3" cy="-4.3" r="1.1" fill="#ffffff" opacity="0.85"/>
+          </g>
+        </svg>
+
+        <!-- Bóng cặp đôi ngồi trong khoang tàu ngắm bầu trời -->
+        <div class="couple-deck">
+          <svg viewBox="0 0 400 64" preserveAspectRatio="none">
+            <path d="M0,64 L0,46 Q200,24 400,46 L400,64 Z" fill="#060a18" opacity="0.92"/>
+            <path d="M0,46 Q200,24 400,46" fill="none" stroke="rgba(247,212,136,0.28)" stroke-width="1.2"/>
+            <g fill="#0c132b" stroke="rgba(247,212,136,0.35)" stroke-width="0.9">
+              <circle cx="184" cy="30" r="7.5"/>
+              <path d="M168,58 C170,42 176,38 184,38 C192,38 197,43 198,58 Z"/>
+              <circle cx="212" cy="32" r="7"/>
+              <path d="M197,58 C198,44 204,40 212,40 C220,40 226,44 228,58 Z"/>
+              <rect x="193" y="21" width="10" height="4.5" rx="2" transform="rotate(-18 198 23)" fill="#f7d488" stroke="none" opacity="0.85"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="letter-section" id="letter-section">
+        <div class="chapter-tag">✨ Chòm sao đã hoàn chỉnh</div>
+        <h2 class="section-title" id="letter-heading"></h2>
+        <div class="letter-body" id="letter-body"></div>
+        <div class="signature" id="letter-signature"></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2 -->
+    <section id="ch2" class="card">
+      <div class="chapter-tag">Chapter 2 • 12/01/2027</div>
+      <div class="locked-box">
+        <div class="lock-icon">🕯️</div>
+        <h2 class="section-title">Sinh nhật tuổi 21 của Vici</h2>
+        <p class="locked-desc">Một ngọn nến và điều ước giữa bầu trời đêm đang chờ em thổi tắt vào đúng 0:00 ngày 12/01/2027 (giờ Đức).</p>
+        <div class="countdown" id="cd-ch2"></div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3 -->
+    <section id="ch3" class="card">
+      <div class="chapter-tag">Chapter 3 • 14/02/2027</div>
+      <div class="locked-box">
+        <div class="lock-icon">📻</div>
+        <h2 class="section-title">Tần số Valentine</h2>
+        <p class="locked-desc">Tín hiệu xuyên 9.000 km giữa Việt Nam và Munich sẽ được mở khóa vào đúng ngày 14/02/2027.</p>
+        <div class="countdown" id="cd-ch3"></div>
+      </div>
+    </section>
+
+    <footer>Dành riêng cho Victoria Friedl</footer>
+  </div>
+
+  <!-- MODAL ỐNG NHÒM KIỂU B -->
+  <div class="bino-backdrop" id="memory-modal">
+    <div class="bino-card">
+      <div class="hud-top">
+        <span id="hud-coord">STAR 01 • LOCKED</span>
+        <span id="hud-zoom">ZOOM 1x</span>
+      </div>
+      <div class="lens-viewport">
+        <div id="modal-photo-wrap" style="width:100%;height:100%;"></div>
+        <div class="reticle-hud"></div>
+        <svg class="bino-mask-overlay" viewBox="0 0 400 300" preserveAspectRatio="none">
+          <defs>
+            <mask id="bino-holes">
+              <rect width="400" height="300" fill="white"/>
+              <circle cx="132" cy="150" r="96" fill="black"/>
+              <circle cx="268" cy="150" r="96" fill="black"/>
+            </mask>
+          </defs>
+          <rect width="400" height="300" fill="#030612" mask="url(#bino-holes)"/>
+          <circle cx="132" cy="150" r="96" fill="none" stroke="rgba(247,212,136,0.45)" stroke-width="2"/>
+          <circle cx="268" cy="150" r="96" fill="none" stroke="rgba(247,212,136,0.45)" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="bino-meta" id="modal-date"></div>
+      <h3 class="bino-title" id="modal-title"></h3>
+      <p class="bino-caption" id="modal-caption"></p>
+      <button class="modal-close-btn" id="modal-close-btn">Bay tiếp tới ngôi sao kế tiếp ✨</button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================
+       NỘI DUNG 6 NGÔI SAO & BỨC THƯ KỶ NIỆM 2 NĂM
+       ========================================================== */
+    const CONFIG = {
+      memories: [
+        {
+          id: 1, x: 200, y: 266, label: "01",
+          coord: "STAR 01 • 2024",
+          date: "Ngôi sao 01 • Khởi đầu",
+          title: "Ngày chúng mình đi chơi riêng",
+          caption: "Cái ngày mà chúng mình bắt đầu đi chơi riêng, anh không nghĩ rằng 2 đứa mình sẽ yêu nhau nhiều như thế này hihi. Cảm ơn em yêu đã dũng cảm mời anh đi chơi cùng em nhé ❤️.",
+          image: "1.jpg"
+        },
+        {
+          id: 2, x: 88, y: 176, label: "02",
+          coord: "STAR 02 • +6H",
+          date: "Ngôi sao 02 • Múi giờ",
+          title: "Những buổi trưa, những đêm lệch giờ",
+          caption: "Những buổi trưa, những đêm lệch giờ của 2 đứa. Những lúc 2 đứa mình mệt hay stress và buồn hay là những hôm mình gọi nhau chỉ để làm những trò baka hâm hấp. Tất cả những kỉ niệm này đều là những kỉ niệm quý giá mà anh không thể quên!!",
+          image: "2.jpg"
+        },
+        {
+          id: 3, x: 114, y: 78, label: "03",
+          coord: "STAR 03 • NHA TRANG",
+          date: "Ngôi sao 03 • Nha Trang",
+          title: "Lần đầu tiên đi du lịch cùng nhau",
+          caption: "Lần đầu tiên đi du lịch với babyyyy, Biển Nha Trang đẹp lắm! Hi vọng lần sau đi biển mình sẽ đi tắm nhiều hơn opsieeee. Khoảnh khắc 2 đứa mình dance ở hình này làm tim anh cảm thấy thật rung động hihi!!",
+          image: "3.jpg"
+        },
+        {
+          id: 4, x: 200, y: 118, label: "04",
+          coord: "STAR 04 • HANOI",
+          date: "Ngôi sao 04 • Hà Nội",
+          title: "Những ngày thu tháng 10",
+          caption: "Những ngày thu tháng 10 ở Hà Nội thật là đẹp! Đặc biệt nó còn tuyệt vời hơn cả vì nơi đó có em! Đây là chuyến đi chắc anh sẽ không bao giờ quên trong đời mình.",
+          image: "4.jpg"
+        },
+        {
+          id: 5, x: 286, y: 78, label: "05",
+          coord: "STAR 05 • MUNICH",
+          date: "Ngôi sao 05 • Tương lai",
+          title: "Hôm nay, ngày mai và mãi mãi",
+          caption: "Hôm nay, ngày mai và mãi mãi…… hãy nắm tay như thế này, trưởng thành cùng nhau, cố gắng vì nhau nhé honey của anh!! Eine wunderschöne Zukunft wartet auf uns! ❤️",
+          image: "5.jpg"
+        },
+        {
+          id: 6, x: 312, y: 176, label: "06",
+          coord: "STAR 06 • 31.12.2026",
+          date: "Ngôi sao 06 • 31/12/2026",
+          title: "Tròn 2 năm bên nhau",
+          caption: "Ômm Ômmmm ❤️❤️❤️❤️❤️❤️❤️",
+          image: "6.jpg"
+        }
+      ],
+      letter: {
+        heading: "Chúc mừng kỷ niệm 2 năm của chúng ta, Vici!",
+        paragraphs: [
+          "Từ tận đáy lòng anh luôn cảm thấy biết ơn về cuộc đời này rằng đã cho anh gặp một người con gái tuyệt vời như em! Em đã cho anh biết thế nào là yêu một người, biết thế nào là cùng một người đối mặt với mọi thứ khó khăn, biết thế nào là những hạn chế, giới hạn của bản thân mà trước giờ anh chưa từng biết. Từ những thứ đó đều là những động lực, những khao khát của bản thân anh mong muốn đem lại hạnh phúc, bình yên cho em. Anh biết rằng những năm về sau 10 năm sau, 20 năm sau 30 năm...... 2 đứa mình chắc chắn sẽ khác bây giờ, những suy nghĩ khác, nhận thức khác nhưng một điều vẫn không thay đổi rằng mình sẽ vẫn luôn ở bên nhau và học cách yêu đối phương!!",
+          "Chúc mừng ngày kỷ niệm yêu nhau của 2 đứa mình! Anh yêu em nhiều lắm ❤️.",
+          "Hẹn em ở chapter 2 vào ngày 12/01 nhé."
+        ],
+        signature: "— Vương của em ✨"
+      }
+    };
+
+    /* ================= INTRO & NHẠC NỀN ================= */
+    const introScreen = document.getElementById("intro-screen");
+    const startBtn = document.getElementById("start-btn");
+    const bgMusic = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-btn");
+    let isPlaying = false;
+
+    function toggleMusic(forcePlay = false) {
+      if (forcePlay || !isPlaying) {
+        bgMusic.volume = 0.55;
+        bgMusic.play().then(() => {
+          isPlaying = true;
+          musicBtn.classList.add("playing");
+        }).catch(() => {
+          isPlaying = false;
+          musicBtn.classList.remove("playing");
+        });
+      } else {
+        bgMusic.pause();
+        isPlaying = false;
+        musicBtn.classList.remove("playing");
+      }
+    }
+
+    startBtn.addEventListener("click", () => {
+      introScreen.classList.add("hidden");
+      toggleMusic(true);
+    });
+    musicBtn.addEventListener("click", () => toggleMusic(false));
+
+    /* ================= CHUYỂN TAB 3 CHAPTER ================= */
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const cards = document.querySelectorAll(".card");
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.classList.remove("active"));
+        cards.forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+      });
+    });
+
+    /* ================= TÀU VŨ TRỤ BAY & NỐI CHÒM SAO ================= */
+    const svg = document.getElementById("constellation-svg");
+    const rocketGroup = document.getElementById("rocket-group");
+    const progressText = document.getElementById("star-progress");
+    const guideText = document.getElementById("guide-text");
+    const letterSection = document.getElementById("letter-section");
+
+    const modal = document.getElementById("memory-modal");
+    const modalPhotoWrap = document.getElementById("modal-photo-wrap");
+    const modalDate = document.getElementById("modal-date");
+    const modalTitle = document.getElementById("modal-title");
+    const modalCaption = document.getElementById("modal-caption");
+    const modalCloseBtn = document.getElementById("modal-close-btn");
+    const hudCoord = document.getElementById("hud-coord");
+    const hudZoom = document.getElementById("hud-zoom");
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const memories = CONFIG.memories;
+    let unlockedCount = 0;
+    let isFlying = false;
+    let rocketPos = { x: 200, y: 308 };
+    const lineEls = [];
+    const nodeEls = [];
+
+    function createSvgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    }
+
+    for (let i = 0; i < memories.length; i++) {
+      const a = memories[i];
+      const b = memories[(i + 1) % memories.length];
+      const line = createSvgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: "constellation-line" });
+      svg.insertBefore(line, rocketGroup);
+      lineEls.push(line);
+    }
+
+    memories.forEach((m, idx) => {
+      const g = createSvgEl("g", { class: idx === 0 ? "star-node next" : "star-node" });
+      g.appendChild(createSvgEl("circle", { cx: m.x, cy: m.y, r: 24, class: "star-hit" }));
+      g.appendChild(createSvgEl("circle", { cx: m.x, cy: m.y, r: 12, class: "star-pulse" }));
+      g.appendChild(createSvgEl("circle", { cx: m.x, cy: m.y, r: 6.2, class: "star-core" }));
+      const label = createSvgEl("text", { x: m.x, y: m.y + 22, class: "star-label" });
+      label.textContent = m.label;
+      g.appendChild(label);
+      g.addEventListener("click", () => handleStarClick(idx));
+      svg.insertBefore(g, rocketGroup);
+      nodeEls.push(g);
+    });
+
+    function flyRocketTo(targetX, targetY, onArrive) {
+      isFlying = true;
+      const startX = rocketPos.x;
+      const startY = rocketPos.y;
+      const dx = targetX - startX;
+      const dy = targetY - startY;
+      const angleDeg = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+      const duration = 740;
+      const startTime = performance.now();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const curX = startX + dx * ease;
+        const curY = startY + dy * ease;
+        rocketGroup.setAttribute("transform", `translate(${curX.toFixed(1)}, ${curY.toFixed(1)}) rotate(${angleDeg.toFixed(1)})`);
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          rocketPos = { x: targetX, y: targetY };
+          isFlying = false;
+          if (onArrive) onArrive();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    let focusTimer = null;
+    function openBinocularModal(m, isFinal) {
+      hudCoord.textContent = m.coord;
+      hudZoom.textContent = "ZOOM 1x → 200x";
+      modalDate.textContent = m.date;
+      modalTitle.textContent = m.title;
+      modalCaption.textContent = m.caption;
+      modalCloseBtn.textContent = isFinal ? "Mở bức thư kỷ niệm ✨" : "Bay tiếp tới ngôi sao kế tiếp ✨";
+
+      modalPhotoWrap.innerHTML = "";
+      const img = document.createElement("img");
+      img.className = "lens-photo";
+      img.src = m.image;
+      img.alt = m.title;
+      img.onerror = () => {
+        modalPhotoWrap.innerHTML = `<div class="photo-fallback">✦ ${m.title} ✦<span>(Đặt file ảnh "${m.image}" cùng thư mục để hiển thị)</span></div>`;
+      };
+      modalPhotoWrap.appendChild(img);
+
+      modal.classList.remove("focused");
+      modal.classList.add("open");
+
+      clearTimeout(focusTimer);
+      focusTimer = setTimeout(() => {
+        modal.classList.add("focused");
+        hudZoom.textContent = "FOCUSED • 200x";
+      }, 520);
+    }
+
+    function revealLetter() {
+      document.getElementById("letter-heading").textContent = CONFIG.letter.heading;
+      document.getElementById("letter-body").innerHTML = CONFIG.letter.paragraphs.map(p => `<p>${p}</p>`).join("");
+      document.getElementById("letter-signature").textContent = CONFIG.letter.signature;
+      letterSection.classList.add("revealed");
+      guideText.textContent = "Chòm sao trái tim đã sáng rực! Em vẫn có thể bấm lại từng ngôi sao để soi lại ảnh bất cứ lúc nào.";
+      setTimeout(() => {
+        letterSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 280);
+    }
+
+    let pendingReveal = false;
+
+    function handleStarClick(idx) {
+      if (isFlying) return;
+      if (idx < unlockedCount) {
+        openBinocularModal(memories[idx], false);
+        return;
+      }
+      if (idx !== unlockedCount) return;
+
+      const target = memories[idx];
+      if (idx > 0) lineEls[idx - 1].classList.add("drawn");
+
+      flyRocketTo(target.x, target.y, () => {
+        nodeEls[idx].classList.remove("next");
+        nodeEls[idx].classList.add("unlocked");
+        unlockedCount++;
+        progressText.textContent = `${unlockedCount} / ${memories.length} ngôi sao`;
+
+        if (unlockedCount < memories.length) {
+          nodeEls[unlockedCount].classList.add("next");
+          openBinocularModal(target, false);
+        } else {
+          lineEls[memories.length - 1].classList.add("drawn");
+          pendingReveal = true;
+          openBinocularModal(target, true);
+        }
+      });
+    }
+
+    function closeModal() {
+      modal.classList.remove("open", "focused");
+      clearTimeout(focusTimer);
+      if (pendingReveal) {
+        pendingReveal = false;
+        revealLetter();
+      }
+    }
+
+    modalCloseBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+    /* ================= ĐẾM NGƯỢC GIỜ ĐỨC (CET +01:00) ================= */
+    function startCountdown(elementId, targetDateStr) {
+      const target = new Date(targetDateStr).getTime();
+      const el = document.getElementById(elementId);
+      function update() {
+        const diff = target - Date.now();
+        if (diff <= 0) {
+          el.innerHTML = '<div class="time-box" style="min-width:220px;"><span class="num">✨</span><span class="label">Đã đến giờ mở khóa!</span></div>';
+          return;
+        }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        el.innerHTML = `
+          <div class="time-box"><span class="num">${d}</span><span class="label">Ngày</span></div>
+          <div class="time-box"><span class="num">${String(h).padStart(2, "0")}</span><span class="label">Giờ</span></div>
+          <div class="time-box"><span class="num">${String(m).padStart(2, "0")}</span><span class="label">Phút</span></div>
+          <div class="time-box"><span class="num">${String(s).padStart(2, "0")}</span><span class="label">Giây</span></div>
+        `;
+      }
+      update();
+      setInterval(update, 1000);
+    }
+    startCountdown("cd-ch2", "2027-01-12T00:00:00+01:00");
+    startCountdown("cd-ch3", "2027-02-14T00:00:00+01:00");
+
+    /* ================= BẦU TRỜI SAO + SAO BĂNG ================= */
+    const canvas = document.getElementById("sky-canvas");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    let shootingStars = [];
+
+    function resizeSky() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(140, Math.floor((canvas.width * canvas.height) / 9500));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.3,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.015 + 0.004
+      }));
+    }
+
+    function maybeSpawnShootingStar() {
+      if (Math.random() < 0.006 && shootingStars.length < 2) {
+        shootingStars.push({
+          x: Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
+          y: Math.random() * canvas.height * 0.35,
+          vx: -5.5 - Math.random() * 3,
+          vy: 2.5 + Math.random() * 2,
+          life: 1
+        });
+      }
+    }
+
+    function renderSky() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of stars) {
+        s.phase += s.speed;
+        const opacity = 0.22 + Math.abs(Math.sin(s.phase)) * 0.78;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 249, 235, ${opacity})`;
+        ctx.fill();
+      }
+      maybeSpawnShootingStar();
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.018;
+        if (st.life <= 0) { shootingStars.splice(i, 1); continue; }
+        const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 10, st.y - st.vy * 10);
+        grad.addColorStop(0, `rgba(255, 244, 214, ${st.life})`);
+        grad.addColorStop(1, "rgba(255, 244, 214, 0)");
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 10, st.y - st.vy * 10);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      requestAnimationFrame(renderSky);
+    }
+    window.addEventListener("resize", resizeSky);
+    resizeSky();
+    renderSky();
+  </script>
+</body>
+</html>
